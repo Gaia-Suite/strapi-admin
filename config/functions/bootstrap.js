@@ -49,9 +49,10 @@ module.exports = async () => {
     await actionProvider.clear();
   };
 
-  // Only the cron instance syncs roles, permissions and auth settings to the DB: instances booting together
+  // In prod only the cron instance syncs roles, permissions and auth settings to the DB: instances booting together
   // would delete and update the same permission rows, and the loser's bootstrap error stops its process.
-  if (!strapi.config.get('server.cron.enabled')) {
+  // Outside prod (ENV other than 'prod') every boot syncs.
+  if (!strapi.config.get('server.cron.enabled') && process.env.ENV === 'prod') {
     return;
   }
 
